@@ -36,7 +36,31 @@
     return { section, body };
   }
 
+  // Tries each logo URL in turn; falls back to the service's initial if none load.
+  function logo(provider, name) {
+    const initial = () => {
+      const badge = el("span", (name || "?").trim().charAt(0).toUpperCase());
+      badge.className = "lb-watch-logo";
+      badge.setAttribute("aria-hidden", "true");
+      return badge;
+    };
+    const urls = [...(provider.logos || [])];
+    if (!urls.length) return initial();
+    const img = el("img");
+    img.className = "lb-watch-logo";
+    img.alt = "";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.onerror = () => {
+      if (urls.length) img.src = urls.shift();
+      else img.replaceWith(initial());
+    };
+    img.src = urls.shift();
+    return img;
+  }
+
   function render(body, providers) {
+    providers = watchListings.combine(providers);
     body.replaceChildren();
     const regionName = prefs.region && watchPrefs.country.of(prefs.region);
     if (!providers.length) body.textContent = "No services listed for " + (regionName || "this region") + ".";
@@ -60,7 +84,10 @@
       service.className = "lb-watch-name";
       const suffix = " " + provider.region;
       const name = provider.region && provider.service.endsWith(suffix) ? provider.service.slice(0, -suffix.length) : provider.service;
-      service.append(el("strong", name || provider.name));
+      const label = name || provider.name;
+      const strong = el("strong", label);
+      strong.title = label;
+      service.append(logo(provider, label), strong);
       if (!footerRegion && provider.region) {
         const locale = el("span", provider.region);
         locale.className = "lb-watch-locale";
@@ -110,13 +137,10 @@
     const version = sourceVersion;
     const current = live;
     const existing = current();
-    if (existing) {
-      render(body, existing);
-      if (!region) return;
-    }
+    if (existing) render(body, existing);
     try {
       const providers = await watchListings.get(slug, region);
-      if (region === prefs.region && version === sourceVersion) render(body, region && providers.length ? providers : current() || providers);
+      if (region === prefs.region && version === sourceVersion) render(body, providers.length ? providers : current() || providers);
     } catch (error) {
       if (region !== prefs.region || version !== sourceVersion) return;
       const updated = current();

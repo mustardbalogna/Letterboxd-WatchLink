@@ -10,16 +10,20 @@ async function apiProviders({ media, id, region }, token) {
   if (!country) return [];
   const types = { flatrate: "Subscription", free: "Free", ads: "With ads", rent: "Rent", buy: "Buy" };
   const providers = new Map();
+  const logos = new Map();
   for (const [type, text] of Object.entries(types)) {
-    for (const { provider_name: name } of country[type] || []) {
+    for (const { provider_name: name, logo_path: logo } of country[type] || []) {
       if (!name) continue;
       const options = providers.get(name) || new Map();
       options.set(type, { text, paid: type === "rent" || type === "buy" });
       providers.set(name, options);
+      if (!logos.has(name) && typeof logo === "string" && /^\/[\w-]+\.(?:png|jpe?g|svg|webp)$/i.test(logo)) {
+        logos.set(name, "https://image.tmdb.org/t/p/w92" + logo);
+      }
     }
   }
   const listingUrl = "https://www.themoviedb.org/" + media + "/" + id + "/watch?locale=" + region;
-  return Array.from(providers, ([name, options]) => ({ name, service: name, region, listingUrl, options: [...options.values()] }));
+  return Array.from(providers, ([name, options]) => ({ name, service: name, region, listingUrl, logo: logos.get(name), options: [...options.values()] }));
 }
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {

@@ -5,7 +5,7 @@
 }
 .lb-watch-links.lb-watch-inline {
   display: block; position: static; width: 100%; height: auto; max-height: none;
-  overflow: visible; clear: both; margin: 16px 0; min-width: 0; float: none;
+  overflow: visible; clear: both; margin: 16px 0; min-width: 0; float: none; container-type: inline-size;
 }
 .lb-watch-group { margin: 8px 0 3px; font: 600 11px/1.45 system-ui,sans-serif; letter-spacing: .04em; color: #a9c7ba; }
 .lb-watch-group:first-child { margin-top: 0; }
@@ -19,12 +19,18 @@
 .lb-watch-links h3 { margin: 0; font: 650 16px/1.35 system-ui, sans-serif; color: #fff; }
 .lb-watch-links header p { margin: 3px 0 0; color: #b6c6ce; font: 13px/1.4 system-ui, sans-serif; }
 .lb-watch-body { padding: 10px 16px; }
-.lb-watch-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 7px 0; overflow-wrap: anywhere; }
+.lb-watch-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; }
 .lb-watch-row + .lb-watch-row { border-top: 1px solid #ffffff12; }
-.lb-watch-name { font-size: 13px; line-height: 1.4; }
-.lb-watch-name strong { font-weight: 600; }
-.lb-watch-locale { margin-left: 5px; color: #acbbc5; font-size: 11px; }
-.lb-watch-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 9px; font-size: 12px; }
+/* One line per service: only the name gives way, so the links stay on the right in narrow columns. */
+.lb-watch-name { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; font-size: 13px; line-height: 1.4; }
+.lb-watch-name strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.lb-watch-logo {
+  flex: none; display: block; box-sizing: border-box; width: 20px; height: 20px; margin: 0 7px 0 0; padding: 0;
+  border: 0; border-radius: 5px; object-fit: cover; background: #36454f;
+}
+span.lb-watch-logo { display: grid; place-items: center; color: #cfdbe2; font: 600 11px/1 system-ui, sans-serif; }
+.lb-watch-locale { flex: none; margin-left: 5px; color: #acbbc5; font-size: 11px; white-space: nowrap; }
+.lb-watch-actions { display: flex; flex: none; align-items: baseline; gap: 9px; font-size: 12px; white-space: nowrap; }
 .lb-watch-actions a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #69847d; }
 .lb-watch-links a, .lb-watch-links button { color: #89dfb5; }
 .lb-watch-links .lb-watch-paid { color: #f4c684; text-decoration-color: #947e60; }
@@ -32,6 +38,9 @@
 .lb-watch-links button { cursor: pointer; font: inherit; border: 0; background: transparent; text-decoration: underline; }
 .lb-watch-links small { display: block; margin-top: 8px; color: #acbbc5; font: 11px/1.5 system-ui, sans-serif; }
 .lb-watch-inline > header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.lb-watch-inline > header, .lb-watch-inline > .lb-watch-body { padding-left: 12px; padding-right: 12px; }
+/* Letterboxd's 230px side columns */
+@container (max-width: 280px) { .lb-watch-name { font-size: 12px; } }
 /* Keep the original listing in the DOM for Letterboxd's asynchronous updates. */
 body:has(.lb-watch-inline) :is(#film-page-wrapper, #js-poster-col, .col-poster-large) .watch-panel,
 body:has(.lb-watch-inline) [data-on-load="csi-availability"] > .watch-panel {

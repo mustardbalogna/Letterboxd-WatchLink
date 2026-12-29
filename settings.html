@@ -1,15 +1,66 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Watch Links settings</title><link rel="stylesheet" href="settings.css"></head>
-<body><main><h1>Watch Links</h1>
-<label for="region">Streaming region</label><select id="region"><option value="">Letterboxd default</option></select>
-<label for="placement">Film-page panel position</label><select id="placement"><option value="right">Right · below film actions</option><option value="left">Left · below the poster</option><option value="top">Top · below the film heading</option></select>
-<details><summary>TMDB regional listings</summary>
-<p>Choose a streaming region above and connect TMDB to see providers directly on Letterboxd.</p>
-<form id="tmdb"><label for="token">API Read Access Token</label>
-<div><input id="token" type="password" autocomplete="off" required><button>Connect</button></div></form>
-<button id="disconnect" type="button" hidden>Disconnect TMDB</button>
-<a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Get your token from TMDB ↗</a>
-<p id="connection" role="status"></p></details>
-<fieldset><legend>My services</legend><p>Checked services appear first and are highlighted for this region.</p><div id="services"></div></fieldset>
-<form id="add"><label for="custom">Add another service</label><div><input id="custom" maxlength="100" placeholder="Service name" required><button>Add</button></div></form>
-<p role="status" id="status"></p></main><script src="preferences.js"></script><script src="settings.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch Links settings</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main>
+  <header class="brand">
+    <div><h1>Watch Links</h1><p>for Letterboxd</p></div>
+    <p role="status" id="status"></p>
+  </header>
+
+  <section>
+    <div class="head"><h2><label for="region">Streaming region</label></h2></div>
+    <select id="region"><option value="">Letterboxd default</option></select>
+  </section>
+
+  <section id="placement-section">
+    <div class="head">
+      <h2 id="placement-label">Film-page panel</h2>
+      <span class="aside"><span data-note="left">Below the poster</span><span data-note="top">Below the film heading</span><span data-note="right">Below the film actions</span></span>
+    </div>
+    <div id="placement" class="segments" role="radiogroup" aria-labelledby="placement-label">
+      <label><input type="radio" name="placement" value="left">
+        <svg viewBox="0 0 36 24" aria-hidden="true"><rect class="frame" x=".75" y=".75" width="34.5" height="22.5" rx="3"/><rect x="3.5" y="4" width="7" height="9" rx="1"/><rect class="spot" x="3.5" y="15" width="7" height="5" rx="1"/><rect x="12.5" y="4" width="11" height="2.5" rx="1"/><rect x="12.5" y="9" width="11" height="1.5" rx=".75"/><rect x="12.5" y="12.5" width="8" height="1.5" rx=".75"/><rect x="25.5" y="4" width="7" height="5" rx="1"/></svg>
+        Left</label>
+      <label><input type="radio" name="placement" value="top">
+        <svg viewBox="0 0 36 24" aria-hidden="true"><rect class="frame" x=".75" y=".75" width="34.5" height="22.5" rx="3"/><rect x="3.5" y="4" width="7" height="9" rx="1"/><rect x="12.5" y="4" width="11" height="2.5" rx="1"/><rect class="spot" x="12.5" y="8.5" width="11" height="5.5" rx="1"/><rect x="12.5" y="16.5" width="11" height="1.5" rx=".75"/><rect x="12.5" y="19.5" width="8" height="1.5" rx=".75"/><rect x="25.5" y="4" width="7" height="5" rx="1"/></svg>
+        Top</label>
+      <label><input type="radio" name="placement" value="right">
+        <svg viewBox="0 0 36 24" aria-hidden="true"><rect class="frame" x=".75" y=".75" width="34.5" height="22.5" rx="3"/><rect x="3.5" y="4" width="7" height="9" rx="1"/><rect x="12.5" y="4" width="11" height="2.5" rx="1"/><rect x="12.5" y="9" width="11" height="1.5" rx=".75"/><rect x="12.5" y="12.5" width="8" height="1.5" rx=".75"/><rect x="25.5" y="4" width="7" height="5" rx="1"/><rect class="spot" x="25.5" y="11" width="7" height="6" rx="1"/></svg>
+        Right</label>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2 id="services-label">My services</h2><span class="aside" id="services-region"></span></div>
+    <p class="hint">Selected services show first and are highlighted.</p>
+    <div id="services" role="group" aria-labelledby="services-label"></div>
+    <form id="add">
+      <label for="custom" class="visually-hidden">Add another service</label>
+      <div class="field"><input id="custom" maxlength="100" placeholder="Add another service" required><button class="quiet">Add</button></div>
+    </form>
+  </section>
+
+  <details id="tmdb-section">
+    <summary><h2>TMDB backup</h2><span class="badge on">Connected</span><span class="badge off">Optional</span></summary>
+    <p class="hint">Regional listings come from Letterboxd first. Connect TMDB as a backup for films Letterboxd has no listings for in your region.</p>
+    <form id="tmdb">
+      <label for="token" class="label">API Read Access Token</label>
+      <div class="field"><input id="token" type="password" autocomplete="off" required><button>Connect</button></div>
+    </form>
+    <div class="links">
+      <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Get your token from TMDB ↗</a>
+      <button id="disconnect" type="button" class="link" hidden>Disconnect TMDB</button>
+    </div>
+    <p id="connection" class="hint" role="status"></p>
+  </details>
+</main>
+<script src="preferences.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

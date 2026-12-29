@@ -41,24 +41,38 @@
   for (const code of regions) region.add(new Option(watchPrefs.country.of(code), code));
   region.value = settings.region;
   const placement = document.querySelector("#placement");
-  placement.value = settings.placement;
-  placement.onchange = () => save({ placement: placement.value });
+  for (const radio of placement.querySelectorAll("input")) radio.checked = radio.value === settings.placement;
+  placement.onchange = event => save({ placement: event.target.value });
   function selected() { return settings.favorites[region.value] || []; }
   function draw() {
+    document.querySelector("#services-region").textContent = "For " + (region.value ? watchPrefs.country.of(region.value) : "Letterboxd default");
     list.replaceChildren();
-    for (const name of new Set([...watchPrefs.services, ...selected()])) {
+    const chosen = new Set(selected().map(watchPrefs.key));
+    const names = new Map();
+    for (const name of [...watchPrefs.services, ...selected()]) {
+      if (!names.has(watchPrefs.key(name))) names.set(watchPrefs.key(name), name);
+    }
+    for (const [id, name] of names) {
       const label = document.createElement("label");
       const input = document.createElement("input");
       input.type = "checkbox";
       input.value = name;
-      input.checked = selected().includes(name);
+      input.checked = chosen.has(id);
       label.append(input, name);
       list.append(label);
     }
   }
+  let hideStatus;
+  function notify(message, error = false) {
+    status.textContent = message;
+    status.classList.toggle("error", error);
+    status.classList.add("show");
+    clearTimeout(hideStatus);
+    hideStatus = setTimeout(() => status.classList.remove("show"), error ? 6000 : 1600);
+  }
   async function save(update) {
-    try { await chrome.storage.local.set(update); status.textContent = "Settings saved."; }
-    catch { status.textContent = "Couldn’t save settings. Reopen settings and try again."; }
+    try { await chrome.storage.local.set(update); notify("Settings saved"); }
+    catch { notify("Couldn’t save settings. Reopen settings and try again.", true); }
   }
   region.onchange = () => { draw(); save({ region: region.value }); };
   list.onchange = () => {
