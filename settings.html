@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Watch Links settings</title><link rel="stylesheet" href="settings.css"></head>
+<body><main><h1>Watch Links</h1>
+<label for="region">Streaming region</label><select id="region"><option value="">Letterboxd default</option></select>
+<label for="placement">Film-page panel position</label><select id="placement"><option value="right">Right · below film actions</option><option value="left">Left · below the poster</option><option value="top">Top · below the film heading</option></select>
+<details><summary>TMDB regional listings</summary>
+<p>Choose a streaming region above and connect TMDB to see providers directly on Letterboxd.</p>
+<form id="tmdb"><label for="token">API Read Access Token</label>
+<div><input id="token" type="password" autocomplete="off" required><button>Connect</button></div></form>
+<button id="disconnect" type="button" hidden>Disconnect TMDB</button>
+<a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">Get your token from TMDB ↗</a>
+<p id="connection" role="status"></p></details>
+<fieldset><legend>My services</legend><p>Checked services appear first and are highlighted for this region.</p><div id="services"></div></fieldset>
+<form id="add"><label for="custom">Add another service</label><div><input id="custom" maxlength="100" placeholder="Service name" required><button>Add</button></div></form>
+<p role="status" id="status"></p></main><script src="preferences.js"></script><script src="settings.js"></script></body></html>

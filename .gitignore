@@ -1,0 +1,14 @@
+# Chrome "Pack extension" output (the .pem is the private signing key)
+*.pem
+*.crx
+*.zip
+
+# Local secrets
+.env
+.env.*
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

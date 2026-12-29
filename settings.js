@@ -1,0 +1,80 @@
+(async () => {
+  const region = document.querySelector("#region");
+  const list = document.querySelector("#services");
+  const status = document.querySelector("#status");
+  const settings = await chrome.storage.local.get(watchPrefs.defaults);
+  const disconnect = document.querySelector("#disconnect");
+  const connection = document.querySelector("#connection");
+  disconnect.hidden = !(await chrome.storage.local.get("tmdbToken")).tmdbToken;
+  if (!disconnect.hidden) connection.textContent = "TMDB connected on this browser.";
+  document.querySelector("#tmdb").onsubmit = async event => {
+    event.preventDefault();
+    const input = document.querySelector("#token");
+    const token = input.value.trim();
+    const button = event.currentTarget.querySelector("button");
+    button.disabled = disconnect.disabled = true;
+    connection.textContent = "Checking token…";
+    try {
+      const response = await fetch("https://api.themoviedb.org/3/authentication", {
+        headers: { Authorization: "Bearer " + token }, credentials: "omit", redirect: "error", signal: AbortSignal.timeout(10000)
+      });
+      if (response.status === 401 || response.status === 403) {
+        connection.textContent = "TMDB rejected this token. Check your API Read Access Token.";
+        return;
+      }
+      if (!response.ok || !(await response.json()).success) throw new Error();
+      await chrome.storage.local.set({ tmdbToken: token });
+      input.value = "";
+      disconnect.hidden = false;
+      connection.textContent = "TMDB connected on this browser.";
+    } catch { connection.textContent = "Couldn’t connect to TMDB. Try again."; }
+    finally { button.disabled = disconnect.disabled = false; }
+  };
+  disconnect.onclick = async () => {
+    try {
+      await chrome.storage.local.remove("tmdbToken");
+      disconnect.hidden = true;
+      connection.textContent = "TMDB disconnected.";
+    } catch { connection.textContent = "Couldn’t disconnect. Try again."; }
+  };
+  const regions = [...watchPrefs.regions].sort((a, b) => watchPrefs.country.of(a).localeCompare(watchPrefs.country.of(b)));
+  for (const code of regions) region.add(new Option(watchPrefs.country.of(code), code));
+  region.value = settings.region;
+  const placement = document.querySelector("#placement");
+  placement.value = settings.placement;
+  placement.onchange = () => save({ placement: placement.value });
+  function selected() { return settings.favorites[region.value] || []; }
+  function draw() {
+    list.replaceChildren();
+    for (const name of new Set([...watchPrefs.services, ...selected()])) {
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = name;
+      input.checked = selected().includes(name);
+      label.append(input, name);
+      list.append(label);
+    }
+  }
+  async function save(update) {
+    try { await chrome.storage.local.set(update); status.textContent = "Settings saved."; }
+    catch { status.textContent = "Couldn’t save settings. Reopen settings and try again."; }
+  }
+  region.onchange = () => { draw(); save({ region: region.value }); };
+  list.onchange = () => {
+    settings.favorites[region.value] = Array.from(list.querySelectorAll(":checked"), input => input.value);
+    save({ favorites: settings.favorites });
+  };
+  document.querySelector("#add").onsubmit = event => {
+    event.preventDefault();
+    const input = document.querySelector("#custom");
+    const typed = input.value.trim();
+    if (!typed) return;
+    const name = [...watchPrefs.services, ...selected()].find(s => watchPrefs.key(s) === watchPrefs.key(typed)) || typed;
+    settings.favorites[region.value] = [...new Set([...selected(), name])];
+    input.value = "";
+    draw();
+    save({ favorites: settings.favorites });
+  };
+  draw();
+})();

@@ -1,0 +1,21 @@
+:root { color-scheme:dark; font:14px/1.4 system-ui,sans-serif; color:#eef3f7; background:#192229; }
+body { margin:0; min-width:310px; }
+main { max-width:440px; padding:20px; margin:auto; }
+h1 { margin:0 0 18px; font-size:22px; }
+label, legend { font-weight:600; }
+select,input,button { font:inherit; }
+select,input:not([type=checkbox]),button { box-sizing:border-box; background:#26353e; color:inherit; border:1px solid #576771; border-radius:5px; padding:7px; }
+select { margin-top:6px; width:100%; }
+label[for=placement] { display:block; margin-top:14px; }
+fieldset { margin:18px 0; padding:0; border:0; }
+fieldset p, #status { color:#b6c8d2; font-size:12px; margin:4px 0 10px; }
+#services { display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; }
+#services label { display:flex; align-items:center; gap:5px; min-height:28px; font-size:13px; font-weight:400; }
+input[type=checkbox] { accent-color:#77d5ae; }
+form div { display:flex; gap:6px; margin:6px 0; }
+#custom { flex:1; min-width:0; }
+details { margin: 15px 0; }
+summary { cursor: pointer; font-weight:600; }
+#token { flex: 1; min-width: 0; }
+details a { display:block; color:#9beac6; margin-top:6px; }
+button { cursor:pointer; }
